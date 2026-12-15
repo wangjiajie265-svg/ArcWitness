@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#121b23" />
+    <title>ArcWitness · 陶片口径比对</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="19" stroke="#8fdcce" stroke-dasharray="2 4" />
+          <path d="M5 24A19 19 0 0 1 43 24" stroke="#89e2cd" stroke-width="5" />
+          <path d="M24 24L36 9M14 24h20M24 14v20" stroke="#83d6ca" stroke-width="1.5" />
+          <circle cx="24" cy="24" r="3" fill="#ffb683" />
+        </svg>
+        ArcWitness <span>陶片口径比对</span>
+      </div>
+      <nav>
+        <button id="about">测量说明</button><button id="demo">恢复示例</button
+        ><button class="bright" id="export">导出记录　↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small>RIM STUDY　/　D 020 — 600</small>
+          <h1>两段弧，能否放进同一个圆？</h1>
+        </div>
+        <label class="toggle"><input id="pair" type="checkbox" checked />同时比对两片</label>
+      </div>
+      <div class="layout">
+        <div class="panel editor">
+          <div class="bar">
+            <div class="tabs">
+              <button id="ta" data-id="0" aria-pressed="true">陶片 A</button
+              ><button id="tb" data-id="1">陶片 B</button>
+            </div>
+            <div class="detail" id="count"></div>
+            <button id="load">换本机图片</button
+            ><input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden />
+          </div>
+          <div class="view">
+            <canvas id="desk" aria-label="鸟瞰陶片，点击取点，拖动圆点微调位置"></canvas>
+            <div id="viewTag"></div>
+            <div class="zoom">
+              <button id="minus" aria-label="缩小">−</button><button id="home">适应</button
+              ><button id="plus" aria-label="放大">＋</button>
+            </div>
+          </div>
+          <div class="bar bottom">
+            <div class="tabs">
+              <button id="dots" data-tool="point" aria-pressed="true">边缘取点</button
+              ><button id="scale" data-tool="ruler">定标尺</button
+              ><button id="pan" data-tool="pan">平移</button
+              ><button id="remove" data-tool="delete">删点</button>
+            </div>
+            <button id="undo">↶ 撤回</button><button id="clear">清空点</button>
+          </div>
+          <div class="inputs">
+            <label
+              >标尺实长 (mm) <input id="mm" type="number" min="1" max="1000" step=".1" value="50"
+            /></label>
+            <label
+              >径向容差 ± (mm) <input id="epsilon" type="number" min=".05" max="5" step=".05" value="0.45"
+            /></label>
+            <button id="image">保存图解 ↓</button>
+          </div>
+          <p id="tip" class="tip"></p>
+        </div>
+        <div class="panel analysis">
+          <small id="type">COMMON DIAMETERS</small>
+          <div id="answer" aria-live="polite"></div>
+          <p id="explain"></p>
+          <div class="scaleBox">
+            <div id="bands"></div>
+            <div id="ticks"></div>
+          </div>
+          <div class="section">
+            <div class="line">
+              <h2>查看可行圆</h2>
+              <output id="diameter"></output>
+            </div>
+            <input id="seek" aria-label="选择一个可行的整数直径" type="range" min="0" max="0" value="0" />
+            <div id="residual"></div>
+          </div>
+          <div class="section">
+            <div class="line">
+              <h2>逐点复量</h2>
+              <button id="noisy">试一处偏点</button>
+            </div>
+            <p id="why"></p>
+            <div id="review"></div>
+          </div>
+        </div>
+      </div>
+      <div class="note">
+        <b>i</b>
+        <div>
+          <p id="notice"></p>
+          <p>结论只适用于本次标尺、取点和容差。请使用与口沿平行的俯拍图，标尺与口沿共面。</p>
+        </div>
+      </div>
+      <footer><span>ArcWitness　/　0.1.0</span><span>本机处理　·　照片不会写入测量记录</span></footer>
+    </main>
+    <dialog id="guide">
+      <button id="close">关闭</button><small>METHOD</small>
+      <h2>测量说明</h2>
+      <p>
+        换入一张俯拍照片。用「定标尺」点选照片中已知长度的两端，输入实长。放大后可用「平移」查看细节。用「边缘取点」沿同一条外沿均匀放
+        3–16 个点，拖动调整。不比较第二片时请关闭同时比对。
+      </p>
+      <p>
+        径向容差表示每一个取点到理想圆周允许相差的毫米数。程序逐个测试 20–600 mm
+        的整数直径。给定半径，圆心须同时落在所有以测点为中心的圆环内。两片各自寻找圆心，仅共享直径。
+      </p>
+      <p>
+        点击「逐点复量」中的条目可定位对应测点。所列数量是暂时不看该点时额外出现的共同直径个数。其余点均保留，每块陶片至少留三个点。程序不会自动删点。
+      </p>
+      <p>
+        未找到结果只能排除当前网格上的候选。误差上限由你指定，不代表概率。透视、标尺误差、器物变形、深度差和非圆形口沿均可能影响结果。图片只在内存中处理，导出的图解包含当前画面。
+      </p>
+      <p>示例由程序绘制。导出记录提供缩放前的像素坐标、换算后的毫米坐标和每个候选的圆心，便于重新核算。</p>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* scene.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
